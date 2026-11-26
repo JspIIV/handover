@@ -1,0 +1,11 @@
+REJECTED The delivery does not satisfy the requirement because it fails to provide all three primary colours of light.
+{
+  buyer: '0x80519c53f10D731e4FF83A7d9ACd69cF98da6258',
+  seller: '0x0b57877ec84D96b672CD47D8Ea4424283fDB9F6C',
+  copycat: '0xBdB591cDdd787956a4fB17a8f4C325366525EfD2',
+  escrow: '0x6ce0f25c3bfa08d3b4d576e92a3df19a88bbee1700f49186b9f499677d6b8d16',
+  rejected: '0xec8b298b65c1a965b45d1bdabcfea9395ea0dc6eff589da6bc19595e90d85267',
+  copy: '0x2d2054436cd2bbcbefbcf59fc8ce7fa50a8557e69bd35d1f78ed1e88620599fd',
+  round: '0x452e15dfe1535425d85792d6ab64ccf29db98b47596c96ff7db042049b471603',
+  verdict: 'REJECTED'
+}

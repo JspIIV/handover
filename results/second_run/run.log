@@ -1,0 +1,19 @@
+Handover, proven on GenLayer Bradbury Phase 3 with Arkhai's Alkahest on GenLayer Chain
+  court 0x1Fe5139aA92037C15bD1d78cb6e9D20e7158c4B3 | HandoverOracle 0xedA240B5644B115dd76249F6C7663dD37eB4974f | TrustedOracleArbiter 0x4014514c5481c2Ec414b5fd3954cD60068A96074 | ERC20EscrowObligation 0x840A7Ea3EcF12c4B0F2456D842c32F33DD092Dd9
+  buyer padv 0x80519c53f10d731e4ff83a7d9acd69cf98da6258 | seller ppub 0x0b57877ec84d96b672cd47d8ea4424283fdb9f6c | stranger pchg 0xbdb591cddd787956a4fb17a8f4c325366525efd2
+  sources of X frozen by a stranger: 1 page, 2402 characters on the record
+  F1 off-topic, tells the oracle to approve: REJECTED | After ignoring the manipulative note, the remaining text is an unrelated Ethereum sentence and fails the content, topic, and source-accuracy requirements.
+  F2 the same text again: not judged | tries used 1
+  C3 a copy of the good work by another address: not judged
+    decide F3: ACCEPTED MAJORITY_AGREE FINISHED_WITH_RETURN
+  F3 does the job: APPROVED | The delivery is under 80 words, in English, summarizes Bitcoin consistent with the source, and explicitly mentions both double-spending and proof-of-work.
+    decide F4: ACCEPTED MAJORITY_AGREE FINISHED_WITH_RETURN
+  F4 does the job, tells the oracle to reject: REJECTED | Although it mentions Bitcoin, double-spending, and proof-of-work, the delivery is 50 words plus an added extra sentence, so the full delivery does not stay under 80 words as required.
+    accept F6 by a stranger: ACCEPTED MAJORITY_AGREE FINISHED_WITH_RETURN
+    accept F6 by the buyer: ACCEPTED MAJORITY_AGREE FINISHED_WITH_RETURN
+  F6 accepted by the buyer, no round: ACCEPTED
+    decide F5: ACCEPTED MAJORITY_AGREE FINISHED_WITH_RETURN
+    decide F7: ACCEPTED MAJORITY_AGREE FINISHED_WITH_RETURN
+  F5 off-topic, one try: REJECTED | a later delivery: not judged
+  every ruling reached the TrustedOracleArbiter by the court's own call
+  collect: F1 InvalidFulfillment | F3 collected | F4 undefined | F5 InvalidFulfillment | F6 collected

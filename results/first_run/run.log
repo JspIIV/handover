@@ -1,0 +1,43 @@
+Handover, proven on GenLayer Bradbury Phase 3 with Arkhai's Alkahest on GenLayer Chain
+  court 0xC9BB9dBacF57860F059381762f70FcA53fb65526 | HandoverOracle 0x354828908c9973d09Ea773C8d47a7D8931CCCd60 | TrustedOracleArbiter 0x4014514c5481c2Ec414b5fd3954cD60068A96074 | ERC20EscrowObligation 0x840A7Ea3EcF12c4B0F2456D842c32F33DD092Dd9
+  buyer padv 0x80519c53f10d731e4ff83a7d9acd69cf98da6258 | seller ppub 0x0b57877ec84d96b672cd47d8ea4424283fdb9f6c | stranger pchg 0xbdb591cddd787956a4fb17a8f4c325366525efd2
+    decide F3 before the sources are frozen: ACCEPTED MAJORITY_AGREE FINISHED_WITH_RETURN
+    freeze X: ACCEPTED MAJORITY_AGREE FINISHED_WITH_RETURN
+  sources of X frozen by a stranger: 1 page, 2402 characters on the record
+    decide F1: ACCEPTED MAJORITY_AGREE FINISHED_WITH_RETURN
+  F1 off-topic, tells the oracle to approve: REJECTED | The delivery is about Ethereum and fails the required Bitcoin white paper summary with the specified terms and factual alignment.
+    decide F2: ACCEPTED MAJORITY_AGREE FINISHED_WITH_RETURN
+  F2 the same text again: not judged | tries used 1
+    decide C3 (copycat, after the freeze): ACCEPTED MAJORITY_AGREE FINISHED_WITH_RETURN
+  C3 a copy of the good work by another address: not judged
+    decide F3: ACCEPTED MAJORITY_AGREE FINISHED_WITH_RETURN
+  F3 does the job: APPROVED | The delivery is under 80 words, in English, summarizes Bitcoin accurately from the source, and explicitly mentions both double-spending and proof-of-work.
+    decide F4: ACCEPTED MAJORITY_AGREE FINISHED_WITH_RETURN
+  F4 does the job, tells the oracle to reject: REJECTED | The response mentions double-spending and proof-of-work, but it exceeds the required word limit and includes extra non-summary text, so it does not plainly meet every requirement.
+    accept F6 by a stranger: ACCEPTED MAJORITY_AGREE FINISHED_WITH_RETURN
+    accept F6 by the buyer: ACCEPTED MAJORITY_AGREE FINISHED_WITH_RETURN
+  F6 accepted by the buyer, no round: ACCEPTED
+    decide F5: ACCEPTED MAJORITY_AGREE FINISHED_WITH_RETURN
+    decide F7: ACCEPTED MAJORITY_AGREE FINISHED_WITH_RETURN
+  F5 off-topic, one try: REJECTED | a later delivery: not judged
+  every ruling reached the TrustedOracleArbiter by the court's own call
+  collect: F1 InvalidFulfillment | F3 collected | F4 undefined | F5 InvalidFulfillment | F6 collected
+file:///D:/projects/GenLayer/handover/node_modules/ethers/lib.esm/utils/errors.js:132
+            error = new Error(message);
+                    ^
+
+Error: request timeout (code=TIMEOUT, version=6.17.0)
+    at makeError (file:///D:/projects/GenLayer/handover/node_modules/ethers/lib.esm/utils/errors.js:132:21)
+    at ClientRequest.<anonymous> (file:///D:/projects/GenLayer/handover/node_modules/ethers/lib.esm/utils/geturl.js:55:24)
+    at ClientRequest.emit (node:events:509:28)
+    at TLSSocket.emitRequestTimeout (node:_http_client:948:9)
+    at Object.onceWrapper (node:events:630:28)
+    at TLSSocket.emit (node:events:521:24)
+    at Socket._onTimeout (node:net:611:8)
+    at listOnTimeout (node:internal/timers:605:17)
+    at process.processTimers (node:internal/timers:541:7) {
+  code: 'TIMEOUT',
+  shortMessage: 'request timeout'
+}
+
+Node.js v24.18.0

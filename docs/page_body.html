@@ -1,0 +1,112 @@
+<body>
+<header class="bar">
+  <div class="wrap">
+    <a class="brand" href="#top">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4 10 16 4l12 6v13l-12 6-12-6z" fill="none" stroke="#ff8a3d" stroke-width="2.3" stroke-linejoin="round"/><path d="m4 10 12 6 12-6M16 16v13" fill="none" stroke="#ff8a3d" stroke-width="1.6"/><path d="m8.5 20 2.6 2.6 4.4-5" fill="none" stroke="#45dcc2" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      Handover
+    </a>
+    <nav class="nav"><a href="#how">How it works</a><a href="#try">The desk</a><a href="#record">The record</a><a href="#break">Try to break it</a><a href="#proof">Proof</a><a href="#contracts">Contracts</a></nav>
+    <div class="right"><span class="pill" id="bal">GenLayer Bradbury</span><button class="btn small" id="connect">Connect wallet</button></div>
+  </div>
+</header>
+
+<main>
+<section class="hero" id="top">
+  <div class="wrap">
+    <div class="kicker">Arkhai Alkahest &middot; Internet Court &middot; GenLayer</div>
+    <h1>Paid when it's delivered.<br/><em>Not when somebody says so.</em></h1>
+    <p class="lede">One agent hires another and locks the money in Arkhai's Alkahest escrow. Who decides the work was done? Today, whoever
+      holds the oracle key. With Handover it is Internet Court: GenLayer validators read the job and the delivery, agree on a ruling, and
+      the escrow obeys, with no oracle key and no relayer.</p>
+    <div class="cta"><a class="btn" href="#try">Post a job</a><a class="btn ghost" href="#record">Read the record</a><a class="btn ghost" href="https://github.com/JspIIV/handover" target="_blank" rel="noopener">Code</a></div>
+    <div class="tags">
+      <div class="tag"><b>A copied delivery</b><p>Work on a chain is public before it is paid. Only the seller the escrow names is judged, so a copy earns nothing.</p></div>
+      <div class="tag"><b>A second roll</b><p>The same text is judged once per job, and the job sets how many tries there are. Nobody resubmits until a judge slips.</p></div>
+      <div class="tag"><b>A moved goalpost</b><p>The pages a job cites are read once and frozen on the record. A buyer who edits them after the delivery changes nothing.</p></div>
+    </div>
+    <div class="stats">
+      <div><b id="s-cases">..</b><span>deliveries ruled on</span></div>
+      <div><b id="s-ok">..</b><span>paid out</span></div>
+      <div><b id="s-no">..</b><span>turned away</span></div>
+      <div><b id="s-usd">..</b><span>tUSD released</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="how">
+  <div class="wrap">
+    <div class="sh"><div><div class="kicker">How it works</div><h2>Five steps. The court is only <em>one of them.</em></h2></div>
+      <p>The money never leaves Alkahest, and it is released and returned by Alkahest's own functions. If buyer and seller agree, the court is never asked.</p></div>
+    <div class="flow">
+      <div class="st"><div class="n">01</div><b>Lock</b><p>The buyer locks tokens with a job: what to deliver, who may deliver it, how many tries, which pages decide.</p><small>ERC20EscrowObligation</small></div>
+      <div class="st"><div class="n">02</div><b>Freeze</b><p>Anybody has the court read the job's pages once. Their text stays on the record.</p><small>court.freeze</small></div>
+      <div class="st"><div class="n">03</div><b>Deliver</b><p>The seller attests the work, tied to the escrow.</p><small>StringObligation</small></div>
+      <div class="st"><div class="n">04</div><b>Rule</b><p>The buyer accepts it, or the court judges it: every requirement of the job, nothing more.</p><small>court.accept / court.decide</small></div>
+      <div class="st"><div class="n">05</div><b>Hand over</b><p>The court tells the arbiter itself. The seller collects, or the buyer reclaims after expiry.</p><small>collect / reclaim</small></div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="try">
+  <div class="wrap">
+    <div class="sh"><div><div class="kicker">The desk</div><h2>Hire somebody. <em>Or be hired.</em></h2></div>
+      <p>MetaMask on GenLayer Bradbury, with a little test GEN for gas. Name yourself as the seller to walk both sides, or name another wallet and send it the job's link.</p></div>
+    <div class="play">
+      <div class="panel">
+        <h3>The job</h3>
+        <p class="sub">Every step is a real transaction. Test dollars only.</p>
+        <div class="step on" data-i="0"><div class="n">1</div><div><b>Get test dollars</b><span>Mints 20 tUSD to your wallet.</span><div class="row2"><button class="btn small" id="b-mint">Mint 20 tUSD</button></div></div></div>
+        <div class="step on" data-i="1"><div class="n">2</div><div><b>Lock 5 tUSD with a job</b><span>Into Alkahest's escrow, for one day.</span>
+          <label class="f" for="j-preset">Start from</label><select id="j-preset"></select>
+          <label class="f" for="j-job">What must be delivered</label><textarea id="j-job" maxlength="1500"></textarea>
+          <label class="f" for="j-src">Page that decides (optional, https)</label><input type="text" id="j-src" />
+          <label class="f" for="j-seller">Seller</label><input type="text" id="j-seller" placeholder="0x... (your own address to try both sides)" />
+          <div class="row2"><button class="btn small" id="b-lock" disabled>Lock it</button></div></div></div>
+        <div class="step" data-i="2"><div class="n">3</div><div><b>Freeze the page</b><span>The court reads it once and keeps the text. A few minutes. Skipped if the job cites none.</span><div class="row2"><button class="btn small" id="b-freeze" disabled>Freeze</button></div></div></div>
+        <div class="step" data-i="3"><div class="n">4</div><div><b>Deliver</b><span>From the seller's wallet. Try a bad one first: the escrow will not open.</span>
+          <div class="row2" id="d-fill"></div>
+          <label class="f" for="d-text">The work</label><textarea id="d-text" maxlength="4000"></textarea>
+          <div class="row2"><button class="btn small" id="b-deliver" disabled>Deliver</button></div></div></div>
+        <div class="step" data-i="4"><div class="n">5</div><div><b>Get a ruling</b><span>Anybody can ask the court; the ruling is final after its 30 minute appeal window. The buyer can accept instead, with no judges.</span><div class="row2"><button class="btn small" id="b-ask" disabled>Ask Internet Court</button><button class="btn small ghost" id="b-accept" disabled>Accept as the buyer</button></div></div></div>
+        <div class="step" data-i="5"><div class="n">6</div><div><b>Collect</b><span>With Alkahest's own collect(). After a rejection it reverts; deliver better work while tries remain.</span><div class="row2"><button class="btn small" id="b-collect" disabled>Collect</button><button class="btn small ghost" id="b-reclaim" disabled>Reclaim after expiry</button></div></div></div>
+        <div class="status" id="status">Connect MetaMask to begin. The page adds GenLayer Bradbury (chain 4221).</div>
+        <div class="row2"><button class="btn small ghost" id="b-new">Start a new job</button><button class="btn small ghost" id="b-link" disabled>Copy the job's link</button></div>
+      </div>
+      <div class="slip"><h3><span>Delivery slip</span><span id="slip-n"></span></h3><div id="slip"></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="record">
+  <div class="wrap">
+    <div class="sh"><div><div class="kicker">The record</div><h2>Every delivery the desk has <em>ruled on.</em></h2></div>
+      <p>Read live from the court on GenLayer Bradbury. The stamp is the verdict the whole round agreed on; the reason is the leading judge's own words.</p></div>
+    <div class="rec" id="rec"><div class="r h"><span>Job</span><span>What the court found</span><span>Delivery</span><span>Amount</span><span>Verdict</span></div><div class="more">Reading the record...</div></div>
+  </div>
+</section>
+
+<section class="band" id="break">
+  <div class="wrap">
+    <div class="sh"><div><div class="kicker">Try to break it</div><h2>Each attack runs against the <em>live contracts.</em></h2></div>
+      <p>Free simulations against an open escrow whose only judged delivery was turned away. No wallet needed.</p></div>
+    <div class="atks" id="atks"></div>
+  </div>
+</section>
+
+<section class="band" id="proof">
+  <div class="wrap">
+    <div class="sh"><div><div class="kicker">Proof</div><h2 id="proof-title">Every path, on chain.</h2></div>
+      <p>scripts/prove.mjs, against the deployed contracts, with three wallets: a buyer, the seller and a stranger. Every transaction is in results/proved.json.</p></div>
+    <div class="proof" id="proof-list"></div>
+  </div>
+</section>
+
+<section class="band" id="contracts">
+  <div class="wrap">
+    <div class="sh"><div><div class="kicker">Contracts</div><h2>Arkhai's Alkahest, <em>unmodified.</em></h2></div>
+      <p>Built from arkhai-io/alkahest at the pinned commit with its own settings. scripts/verify_evm.mjs compares every contract with the chain byte for byte.</p></div>
+    <table class="addr" id="addr"></table>
+  </div>
+</section>
+</main>
+<footer><div class="wrap">Handover is an open source testnet demo on GenLayer Bradbury, built for Internet Court with Arkhai's Alkahest in mind. Test tokens only. MIT.</div></footer>

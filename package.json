@@ -1,0 +1,21 @@
+{
+  "name": "handover",
+  "private": true,
+  "type": "module",
+  "version": "1.0.0",
+  "description": "Handover: Internet Court as the oracle of Arkhai Alkahest escrows. A GenLayer court decides whether a delivery meets the escrow's criteria and records it on Alkahest's own TrustedOracleArbiter, no key",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/JspIIV/handover.git"
+  },
+  "scripts": {
+    "test": "python tests/handover_rules.py"
+  },
+  "dependencies": {
+    "@openzeppelin/contracts": "^5.5.0",
+    "ethers": "^6.17.0",
+    "genlayer-js": "^2.1.0",
+    "solc": "^0.8.36"
+  }
+}

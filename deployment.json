@@ -1,0 +1,61 @@
+{
+  "network": "genlayer testnet bradbury phase 3",
+  "chain_id": 4221,
+  "trusted_oracle_arbiter": {
+    "address": "0x4014514c5481c2Ec414b5fd3954cD60068A96074",
+    "tx": "0x80e6da59bf649a4b292ecacce60bb87de9529fc11db5bd327f9947ffecf064c0",
+    "note": "Alkahest, unmodified, deployed with JspIIV/proviso"
+  },
+  "erc20_escrow": {
+    "address": "0x840A7Ea3EcF12c4B0F2456D842c32F33DD092Dd9",
+    "tx": "0x04e960824820671348c1fc7ed8d73696577cb756a45f28330109b2f7d9246954",
+    "note": "Alkahest, unmodified, deployed with JspIIV/proviso"
+  },
+  "string_obligation": {
+    "address": "0xEFc450b8434815313Bf4e00D59DCd751325f27DA",
+    "tx": "0x4e39a8a025dbdd2e14208dd297048997c2f6388812ae8565944daee1a2e3b3f3",
+    "note": "Alkahest, unmodified, deployed with JspIIV/proviso"
+  },
+  "eas": {
+    "address": "0x9052b042dcbFda11312d32F27FB4d1b5046d9ACb",
+    "note": "official EAS, deployed and verified in JspIIV/seal"
+  },
+  "schema_registry": {
+    "address": "0xf3516452C013058F6E921c00C567A56a4E800ad8",
+    "note": "official SchemaRegistry, deployed and verified in JspIIV/seal"
+  },
+  "compiler": "0.8.27+commit.40a35a09.Emscripten.clang",
+  "testusd": {
+    "address": "0xcc771166638C4E55A6039239de6c377001684798",
+    "tx": "0x2be810b9e474042232d6550164a6c8d6a9fdab137d6c57ff8998f875f4fbdc3a"
+  },
+  "previous": [
+    {
+      "court": "0xC9BB9dBacF57860F059381762f70FcA53fb65526",
+      "oracle": "0x354828908c9973d09Ea773C8d47a7D8931CCCd60",
+      "why": "the judges counted words themselves and turned away a good delivery that asked to be rejected; lengths are now counted in code"
+    },
+    {
+      "court": "0x1Fe5139aA92037C15bD1d78cb6e9D20e7158c4B3",
+      "oracle": "0xedA240B5644B115dd76249F6C7663dD37eB4974f",
+      "why": "a judge given the count still turned away a 50 word delivery with a limit of 80 because it asked to be rejected; judges now mark every requirement and the verdict is counted from the marks in code"
+    },
+    {
+      "court": "0x7bE7A53e83fc6Dd24EdcAE5709820c0DD1eA8983",
+      "oracle": "0x45DF26C3e7207b957260844d0E9FA6C3b5b2C57A",
+      "why": "a page that answered with an error was frozen as the source; only pages that answer 200 are frozen now"
+    }
+  ],
+  "oracle": {
+    "address": "0x8252640E1eF0955a841fE2d0B10EE27B42F5CD74",
+    "tx": "0xb42892773cca97757b63a2115a6632692b5722236f3de3881838cd4798baef7f"
+  },
+  "handover": {
+    "address": "0xf46231810D0Fa13493a4831E5D52Dfab1d032215",
+    "tx": "0xa47cc673b30371476f7368952dad588d4788850eeeb187f83201db8e4d7a9d8b"
+  },
+  "address": "0xf46231810D0Fa13493a4831E5D52Dfab1d032215",
+  "tx": "0xa47cc673b30371476f7368952dad588d4788850eeeb187f83201db8e4d7a9d8b",
+  "deployed_at": "2026-11-25T20:27:58.329Z",
+  "wired": true
+}
