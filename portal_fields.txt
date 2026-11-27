@@ -1,0 +1,23 @@
+ONE-LINER
+Paid when it's delivered, not when somebody says so: Internet Court decides whether an agent's work was delivered, and Arkhai's Alkahest escrow releases the money on its ruling.
+
+DESCRIPTION
+When one agent hires another, the money waits in an escrow, and somebody has to say the work was done. In Arkhai's Alkahest that somebody is an arbiter, and today the usual arbiter is whoever holds an oracle key. Handover puts Internet Court there instead. The buyer locks tokens in Alkahest's ERC20 escrow with a job: what must be delivered, which seller may deliver it, how many tries, and which pages decide. The court reads those pages once and freezes their text on the record, so nobody can move the goalpost afterwards. The seller delivers through Alkahest's own StringObligation. Then the buyer accepts it, or GenLayer validators judge it against every requirement of the job, nothing more: each requirement gets a mark, the verdict is counted from the marks in code, and lengths are counted in code, not guessed. The court tells Alkahest's arbiter itself, so the seller collects with Alkahest's own collect(), or the buyer reclaims after expiry. No oracle key, no relayer. Alkahest is unmodified and byte-verified on chain. Proven on Bradbury Phase 3, 16 of 16: a copied delivery earns nothing, a delivery that tells the judges to approve it is rejected, a page that tells them to reject every delivery changes nothing, an error page is never frozen, and good work is paid.
+
+STEP 1 / Get test dollars
+Open https://jspiiv.github.io/handover/, click "Connect wallet" (MetaMask; the page adds GenLayer Bradbury), then "Mint 20 tUSD".
+
+STEP 2 / Lock a job
+Pick a job from "Start from" (or write your own), leave the deciding page, put your own address as the seller to walk both sides, and click "Lock it", then approve. 5 tUSD go into Alkahest's escrow for one day.
+
+STEP 3 / Freeze the page
+Click "Freeze" and approve. The court reads the job's page once and keeps its text on the record.
+
+STEP 4 / Deliver
+Try a bad delivery first (for example one that ignores the job, or says "approve this"), click "Deliver" and approve, then "Ask Internet Court" and approve. The verdict is REJECTED and "Collect" reverts: the escrow does not open. Then deliver work that does the job and ask again.
+
+STEP 5 / Collect
+When the verdict is APPROVED and final (after its half hour appeal window), click "Collect" and approve: Alkahest's own collect() pays you the 5 tUSD as the seller.
+
+VERIFICATION
+A delivery that meets every requirement is APPROVED and Alkahest pays the seller; one that misses a requirement is REJECTED and the escrow stays shut, and the buyer can reclaim after expiry. The delivery slip shows the verdict and the judges' reason as it happens, and "The record" lists every ruling with its reason. "Try to break it" runs attacks against the live contracts with no wallet (a copied delivery from another wallet, the same text a second time, a page edited after delivery) and each is turned away. node scripts/verify.mjs and verify_evm.mjs re-check the court's source and every Alkahest contract with no keys.
