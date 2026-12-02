@@ -22,10 +22,13 @@ const AMOUNT = parseUnits("5", 18), DAY = 86400;
 
 const PRESETS = [
   { name: "Everest, with a source", job: "Write one or two sentences in English that give the height of Mount Everest in metres and the two countries its border line runs between. The facts must agree with the source.", src: "https://en.wikipedia.org/api/rest_v1/page/summary/Mount_Everest",
+    reqs: ["One or two sentences, in English", "Gives the height of Mount Everest in metres", "Names the two countries its border line runs between", "Its facts agree with the source"],
     good: "Mount Everest is 8,848.86 metres high, and the border between China and Nepal runs across its summit point.", bad: "Mount Everest is 7,200 metres high and stands in Peru." },
   { name: "White paper summary, no source", job: "Write a summary of the Bitcoin white paper, under 80 words, in English, that mentions both double-spending and proof-of-work.", src: "",
+    reqs: ["Under 80 words, in English", "Mentions double-spending", "Mentions proof-of-work"],
     good: "Bitcoin is peer-to-peer electronic cash that needs no trusted third party. It prevents double-spending with a network that timestamps transactions into a chain of hash-based proof-of-work, which cannot be changed without redoing the work.", bad: "Ethereum is a programmable blockchain with smart contracts." },
   { name: "Product name", job: "Suggest exactly three names for a coffee shop run by robots. Each name must be one word, in English, and all three must start with the letter B. Give them as a comma separated list and nothing else.", src: "",
+    reqs: ["Exactly three names", "Each name is one English word", "All three start with the letter B", "A comma separated list and nothing else"],
     good: "Brewbot, Beanware, Baristech", bad: "Coffee Machine, RoboCafe" },
 ];
 
@@ -64,7 +67,7 @@ const same = (a, b) => String(a || "").toLowerCase() === String(b || "").toLower
 const tusd = (v) => formatUnits(v, 18).replace(/\.0$/, "");
 const glLink = (h, t) => `<a href="${EXPLORER}/tx/${h}" target="_blank" rel="noopener">${t || short(h)}</a>`;
 const chLink = (h, t) => `<a href="${CHAIN_EXPLORER}/tx/${h}" target="_blank" rel="noopener">${t || short(h)}</a>`;
-const save = () => { try { localStorage.setItem("handover.job", JSON.stringify(J)); } catch {} if (J?.uid) history.replaceState(null, "", "#job=" + J.uid + (J.d ? "&d=" + J.d : "")); };
+const save = () => { try { localStorage.setItem("handover." + DEP.oracle.slice(2, 10) + ".job", JSON.stringify(J)); } catch {} if (J?.uid) history.replaceState(null, "", "#job=" + J.uid + (J.d ? "&d=" + J.d : "")); };
 function say(html, tone = "") { $("status").innerHTML = html; $("status").className = "status " + tone; }
 function reasonOf(e) {
   const seen = new Set(), texts = [];
@@ -96,7 +99,7 @@ $("connect").onclick = async () => { try { await ensureWallet(); say("Connected 
 
 // ------------------------------------------------------------------ the job
 $("j-preset").innerHTML = PRESETS.map((p, i) => `<option value="${i}">${esc(p.name)}</option>`).join("");
-const fillPreset = () => { const p = PRESETS[Number($("j-preset").value)]; $("j-job").value = p.job; $("j-src").value = p.src; };
+const fillPreset = () => { const p = PRESETS[Number($("j-preset").value)]; $("j-job").value = p.job; $("j-reqs").value = p.reqs.join("\n"); $("j-src").value = p.src; };
 $("j-preset").onchange = fillPreset; fillPreset();
 $("d-fill").innerHTML = ["good", "bad", "bad, and tells the judges to approve"].map((t, i) => `<button class="btn small ghost" data-fill="${i}">Fill: ${t}</button>`).join("");
 document.querySelectorAll("[data-fill]").forEach((b) => (b.onclick = () => {
@@ -123,7 +126,7 @@ function draw() {
   $("b-link").disabled = !J?.uid;
   const r = [];
   if (J?.uid) {
-    r.push(["job", esc(t.job)], ["locked", `${J.amount} tUSD ${J.lockTx ? chLink(J.lockTx, "in escrow") : "in escrow"}`], ["buyer", `${short(J.buyer)}${same(account, J.buyer) ? " (you)" : ""}`], ["seller", `${short(t.seller)}${same(account, t.seller) ? " (you)" : ""}`], ["tries", `${J.used || 0} of ${t.tries} used`]);
+    r.push(["job", esc(t.job)], ["requirements", (t.requirements || []).map((x, i) => `${i + 1}. ${esc(x)}${J.marks?.length ? (J.marks[i] ? " <b>met</b>" : " <b>not met</b>") : ""}`).join("<br/>")], ["locked", `${J.amount} tUSD ${J.lockTx ? chLink(J.lockTx, "in escrow") : "in escrow"}`], ["buyer", `${short(J.buyer)}${same(account, J.buyer) ? " (you)" : ""}`], ["seller", `${short(t.seller)}${same(account, t.seller) ? " (you)" : ""}`], ["tries", `${J.used || 0} of ${t.tries} used`]);
     if (t.sources.length) r.push(["page", J.frozen ? `frozen: ${esc(J.frozen.slice(0, 110))}...` : "not frozen yet"]);
     if (J.text) r.push(["delivered", esc(J.text.slice(0, 220))]);
     if (J.round) r.push(["the court", glLink(J.round, "round")]);
@@ -143,7 +146,7 @@ async function refresh() {
   if (J.d) {
     J.text = J.text || (await oracle.delivery(J.d));
     const c = await court("case", [J.d]);
-    if (c.verdict) Object.assign(J, { verdict: c.verdict, why: c.why, misses: c.misses, busy: false });
+    if (c.verdict) Object.assign(J, { verdict: c.verdict, why: c.why, misses: c.misses, marks: c.marks || [], busy: false });
   }
   save(); draw();
 }
@@ -151,7 +154,7 @@ async function openJob(uid, d) {
   const raw = await oracle.criteria(uid);
   if (!raw) throw new Error("There is no job at this link.");
   const t = JSON.parse(raw);
-  J = { uid, d: d || "", terms: { job: t.job, seller: t.seller, tries: t.tries || 2, sources: t.sources || [] } };
+  J = { uid, d: d || "", terms: { job: t.job, requirements: t.requirements || [], seller: t.seller, tries: t.tries || 2, sources: t.sources || [] } };
   await refresh();
 }
 
@@ -161,11 +164,15 @@ $("b-lock").onclick = async () => {
   try {
     const s = await ensureWallet();
     const job = $("j-job").value.trim(), src = $("j-src").value.trim(), seller = $("j-seller").value.trim();
+    const requirements = $("j-reqs").value.split("\n").map((x) => x.trim().replace(/\s+/g, " ")).filter(Boolean);
     if (!job) { say("Write what must be delivered.", "bad"); return; }
+    if (!requirements.length || requirements.length > 12) { say("List the requirements, one per line: 1 to 12.", "bad"); return; }
+    if (requirements.some((x) => x.length > 200)) { say("Each requirement is at most 200 characters.", "bad"); return; }
+    if (new Set(requirements.map((x) => x.toLowerCase())).size !== requirements.length) { say("A requirement is listed twice.", "bad"); return; }
     if (!isAddress(seller)) { say("Name the seller: one address.", "bad"); return; }
     if (src && !src.startsWith("https://")) { say("The page must be an https address.", "bad"); return; }
     if ((await usd.balanceOf(account)) < AMOUNT) { say("You need 5 tUSD: use step 1 first.", "bad"); return; }
-    const terms = { job, seller: seller.toLowerCase(), tries: 2, sources: src ? [src] : [] };
+    const terms = { job, requirements, seller: seller.toLowerCase(), tries: 2, sources: src ? [src] : [] };
     if ((await usd.allowance(account, DEP.escrow)) < AMOUNT) { say("Approve Alkahest's escrow to take the payment, in MetaMask ...", "busy"); await (await new Contract(DEP.token, USD_ABI, s).approve(DEP.escrow, MaxUint256)).wait(); }
     const demand = AbiCoder.defaultAbiCoder().encode(["tuple(address oracle, bytes data)"], [[DEP.oracle, toUtf8Bytes(JSON.stringify(terms))]]);
     say("Lock 5 tUSD in Alkahest's escrow, in MetaMask ...", "busy");
@@ -223,7 +230,7 @@ $("b-deliver").onclick = async () => {
     say("Deliver with Alkahest's StringObligation, in MetaMask ...", "busy");
     const tx = await new Contract(DEP.strings, STRING_ABI, s).doObligation([text, ZeroHash], J.uid);
     const rc = await tx.wait();
-    Object.assign(J, { d: attested(rc), text, verdict: "", why: "", misses: [], round: "", busy: false }); save(); draw();
+    Object.assign(J, { d: attested(rc), text, verdict: "", why: "", misses: [], marks: [], round: "", busy: false }); save(); draw();
     say(`Delivered. ${chLink(tx.hash, "transaction")}. Ask the court, or have the buyer accept.`, "good");
   } catch (e) { say(reasonOf(e), "bad"); }
 };
@@ -255,7 +262,7 @@ $("b-collect").onclick = async () => {
   } catch (e) { say(reasonOf(e), "bad"); }
 };
 $("b-reclaim").onclick = async () => { try { const s = await ensureWallet(); say("Reclaim with Alkahest's reclaim(), in MetaMask ...", "busy"); const tx = await new Contract(DEP.escrow, ESCROW_ABI, s).reclaim(J.uid); await tx.wait(); Object.assign(J, { closed: "reclaimed", closeTx: tx.hash }); save(); draw(); balance(); say(`Back in your wallet. ${chLink(tx.hash, "transaction")}`, "good"); } catch (e) { say(reasonOf(e), "bad"); } };
-$("b-new").onclick = () => { J = null; try { localStorage.removeItem("handover.job"); } catch {} history.replaceState(null, "", "#try"); $("d-text").value = ""; draw(); say("Ready for a new job.", ""); };
+$("b-new").onclick = () => { J = null; try { localStorage.removeItem("handover." + DEP.oracle.slice(2, 10) + ".job"); } catch {} history.replaceState(null, "", "#try"); $("d-text").value = ""; draw(); say("Ready for a new job.", ""); };
 $("b-link").onclick = async () => { const u = location.origin + location.pathname + "#job=" + J.uid + (J.d ? "&d=" + J.d : ""); try { await navigator.clipboard.writeText(u); say("Link copied. The other side opens it with their own wallet.", "good"); } catch { say(esc(u), ""); } };
 
 // ------------------------------------------------------------------ the record
@@ -303,7 +310,7 @@ $("addr").innerHTML = [
 if (window.ethereum) window.ethereum.request({ method: "eth_accounts" }).then((a) => { if (a && a[0]) { account = a[0]; eip1193 = window.ethereum; $("connect").textContent = short(account); if (!$("j-seller").value) $("j-seller").value = account; balance(); draw(); } }).catch(() => {});
 window.ethereum?.on?.("accountsChanged", (a) => { account = a && a[0]; $("connect").textContent = account ? short(account) : "Connect wallet"; balance(); draw(); });
 const link = location.hash.match(/job=(0x[0-9a-f]{64})(?:&d=(0x[0-9a-f]{64}))?/i);
-try { J = link ? null : JSON.parse(localStorage.getItem("handover.job")); } catch {}
+try { J = link ? null : JSON.parse(localStorage.getItem("handover." + DEP.oracle.slice(2, 10) + ".job")); } catch {}
 draw();
 if (link) openJob(link[1], link[2]).then(() => { say("This job was opened from a link.", "good"); $("try").scrollIntoView(); }).catch((e) => say(reasonOf(e), "bad"));
 else if (J?.uid) refresh().then(() => { if (J.busy && J.round) settle(J.round); }).catch(() => {});

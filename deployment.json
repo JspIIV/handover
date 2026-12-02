@@ -44,18 +44,23 @@
       "court": "0x7bE7A53e83fc6Dd24EdcAE5709820c0DD1eA8983",
       "oracle": "0x45DF26C3e7207b957260844d0E9FA6C3b5b2C57A",
       "why": "a page that answered with an error was frozen as the source; only pages that answer 200 are frozen now"
+    },
+    {
+      "court": "0xf46231810D0Fa13493a4831E5D52Dfab1d032215",
+      "oracle": "0x8252640E1eF0955a841fE2d0B10EE27B42F5CD74",
+      "why": "a judge listed the requirements itself, so one it left out could not stop an approval; the job now locks an explicit requirement list and every judge must mark each listed requirement exactly once"
     }
   ],
   "oracle": {
-    "address": "0x8252640E1eF0955a841fE2d0B10EE27B42F5CD74",
-    "tx": "0xb42892773cca97757b63a2115a6632692b5722236f3de3881838cd4798baef7f"
+    "address": "0xF52726D2cA38775F12A33d188bdC7D341AC3Ba0b",
+    "tx": "0x6e9afc5d7a70825fde63aaa96f81e7a58c163516bc9a2aae3e287d73694453d6"
   },
   "handover": {
-    "address": "0xf46231810D0Fa13493a4831E5D52Dfab1d032215",
-    "tx": "0xa47cc673b30371476f7368952dad588d4788850eeeb187f83201db8e4d7a9d8b"
+    "address": "0xAC3FCF6ED5708F3edE09f14feb41D45Ae2C476AA",
+    "tx": "0x98f785166fe4b4dd213cb108da55d6cbdde7ce17f58551a8c8d4c4e44cb490a5"
   },
-  "address": "0xf46231810D0Fa13493a4831E5D52Dfab1d032215",
-  "tx": "0xa47cc673b30371476f7368952dad588d4788850eeeb187f83201db8e4d7a9d8b",
-  "deployed_at": "2026-11-25T20:27:58.329Z",
+  "address": "0xAC3FCF6ED5708F3edE09f14feb41D45Ae2C476AA",
+  "tx": "0x98f785166fe4b4dd213cb108da55d6cbdde7ce17f58551a8c8d4c4e44cb490a5",
+  "deployed_at": "2026-12-01T19:46:54.724Z",
   "wired": true
 }

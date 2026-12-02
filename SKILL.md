@@ -9,8 +9,8 @@ description: Pay for work through an Arkhai Alkahest escrow whose release is dec
 
 | Contract | Address | Source |
 |---|---|---|
-| Handover (the court, an Intelligent Contract) | `0xf46231810D0Fa13493a4831E5D52Dfab1d032215` | `contracts/handover.py` |
-| HandoverOracle (the oracle escrows name) | `0x8252640E1eF0955a841fE2d0B10EE27B42F5CD74` | `evm/HandoverOracle.sol` |
+| Handover (the court, an Intelligent Contract) | `0xAC3FCF6ED5708F3edE09f14feb41D45Ae2C476AA` | `contracts/handover.py` |
+| HandoverOracle (the oracle escrows name) | `0xF52726D2cA38775F12A33d188bdC7D341AC3Ba0b` | `evm/HandoverOracle.sol` |
 | TrustedOracleArbiter | `0x4014514c5481c2Ec414b5fd3954cD60068A96074` | Alkahest, unmodified |
 | ERC20EscrowObligation | `0x840A7Ea3EcF12c4B0F2456D842c32F33DD092Dd9` | same |
 | StringObligation | `0xEFc450b8434815313Bf4e00D59DCd751325f27DA` | same |
@@ -23,12 +23,13 @@ Court reads: `https://rpc.bradbury.genlayer.com` (genlayer-js 2.1.0). Everything
 
 1. **The buyer locks the payment with a job.** The job is the demand's data, as JSON:
    ```js
-   const job = JSON.stringify({ job: 'what must be delivered', seller: '0x...', tries: 2, sources: ['https://...'] });
+   const job = JSON.stringify({ job: 'what must be delivered', requirements: ['each thing it must do', '...'], seller: '0x...', tries: 2, sources: ['https://...'] });
    const demand = AbiCoder.defaultAbiCoder().encode(['tuple(address oracle, bytes data)'], [[HANDOVER_ORACLE, toUtf8Bytes(job)]]);
    await escrow.doObligation([TRUSTED_ORACLE_ARBITER, demand, token, amount], expirationTime);
    ```
-   `seller` is the one address that may deliver. `tries` is 1 to 3 (default 2). `sources` is at most two https pages. Name
-   requirements somebody can check. Leave a few hours before expiry: a ruling takes about half an hour to be final.
+   `requirements` is required: 1 to 12 checkable requirements, each at most 200 characters, none twice. The court judges
+   exactly these, one mark each, and approves only when every one is met. `seller` is the one address that may deliver.
+   `tries` is 1 to 3 (default 2). `sources` is at most two https pages. Leave a few hours before expiry: a ruling takes about half an hour to be final.
 2. **The seller checks the job and freezes its sources before working:** `court.freeze(escrowUid)`. After that a page the
    buyer edits decides nothing. Read `court.desk(escrowUid)` to see exactly what was frozen.
 3. **The seller delivers:** `stringObligation.doObligation([text, ZeroHash], escrowUid)`, at most 4000 characters.

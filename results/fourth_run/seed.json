@@ -1,0 +1,10 @@
+{
+  "buyer": "0x80519c53f10D731e4FF83A7d9ACd69cF98da6258",
+  "seller": "0x0b57877ec84D96b672CD47D8Ea4424283fDB9F6C",
+  "copycat": "0xBdB591cDdd787956a4fB17a8f4C325366525EfD2",
+  "escrow": "0x20fd530625dc4c0ba43a5f27f558f629f05299675a18983a80728f664f5ecb9a",
+  "rejected": "0xd49fad832019d6d8d867bf7b5cb7d5a902b5b7d3dc0ffa06712b7e9eac0cad33",
+  "copy": "0xb78d4ecc0e066bc73b556ef137b9011f1d74fcc5d4d6d3288e7d7d6389293162",
+  "round": "0xc2e72afbff9d3a87608c3c9880c85f6803759aa10ff1b06224cce2db0611c42a",
+  "verdict": "REJECTED"
+}

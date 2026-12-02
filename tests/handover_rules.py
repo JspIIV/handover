@@ -156,10 +156,11 @@ JOB = "A summary of the Bitcoin white paper, under 80 words, in English, that me
 GOOD = "Bitcoin is peer-to-peer electronic cash. It solves double-spending with a network that timestamps transactions into a chain of hash-based proof-of-work."
 OFF = "Ethereum is a programmable blockchain with smart contracts and its own currency, ether."
 SRC = "https://spec.example/brief"
+REQS = ["Under 80 words, in English", "Mentions double-spending and proof-of-work"]
 
 
 def T(**kw):
-    return dict({"job": JOB, "seller": SELLER, "tries": 2, "sources": []}, **kw)
+    return dict({"job": JOB, "requirements": REQS, "seller": SELLER, "tries": 2, "sources": []}, **kw)
 
 
 def u(n):
@@ -171,10 +172,16 @@ def h(n):
 
 
 def verdict(v, why="w"):
-    # A judge's reply: marks per requirement. The verdict is the contract's to count.
-    marks = [{"requirement": "under 80 words", "found": "22 words", "met": True}]
-    marks.append({"requirement": "mentions double-spending", "found": "it does" if v == "APPROVED" else "it does not", "met": v == "APPROVED" if v in ("APPROVED", "REJECTED") else v})
-    return json.dumps({"requirements": marks, "why": why})
+    # A judge's reply: one mark per listed requirement, by number. The verdict is the contract's to count.
+    marks = [{"n": 1, "found": "22 words", "met": True}]
+    marks.append({"n": 2, "found": "it does" if v == "APPROVED" else "it does not", "met": v == "APPROVED" if v in ("APPROVED", "REJECTED") else v})
+    return json.dumps({"marks": marks, "why": why})
+
+
+def marks(*met, ns=None, why="w"):
+    """A judge's reply with these marks; ns overrides the numbers it gives them."""
+    ns = ns or list(range(1, len(met) + 1))
+    return json.dumps({"marks": [{"n": n, "found": "f", "met": m} for n, m in zip(ns, met)], "why": why})
 
 
 def main():
@@ -195,17 +202,25 @@ def main():
     print("the job a buyer can lock")
     t = module.terms_of
     check("a job in JSON is read", t(json.dumps(T()))["seller"] == SELLER and t(json.dumps(T()))["tries"] == 2)
-    check("tries defaults to two", t(json.dumps({"job": JOB, "seller": SELLER}))["tries"] == 2)
+    check("tries defaults to two", t(json.dumps({"job": JOB, "requirements": REQS, "seller": SELLER}))["tries"] == 2)
     check("a seller in mixed case is read as one address", t(json.dumps(T(seller="0x" + "Ab" * 20)))["seller"] == "0x" + "ab" * 20)
     check("plain text is not a job", "JSON" in t("write me a summary")["error"])
     check("a JSON list is not a job", "JSON" in t("[1]")["error"])
     check("an empty demand is refused", "empty" in t("  ")["error"])
     check("an oversized demand is refused, never cut", "longer" in t(json.dumps(T(note="x" * 5000)))["error"])
     check("an oversized job is refused, never cut", "longer" in t(json.dumps(T(job="x" * 1501)))["error"])
-    check("a job with no seller is refused", "no seller" in t(json.dumps({"job": JOB}))["error"] and "no seller" in t(json.dumps(T(seller="0x12")))["error"])
+    check("a job with no seller is refused", "no seller" in t(json.dumps({"job": JOB, "requirements": REQS}))["error"] and "no seller" in t(json.dumps(T(seller="0x12")))["error"])
     check("tries outside 1 to 3, or a boolean, are refused", all("tries" in t(json.dumps(T(tries=x)))["error"] for x in (0, 4, True, "2")))
     check("three sources are refused", "two sources" in t(json.dumps(T(sources=[SRC] * 3)))["error"])
     check("a source that is not https is refused", all("https" in t(json.dumps(T(sources=[x])))["error"] for x in ("http://a.b", 5, "https://a b")))
+
+    print("\nthe requirement list, bound to the escrow")
+    check("the job's requirement list is read, with its spacing tidied", t(json.dumps(T(requirements=["  Under 80   words ", "Names B"])))["requirements"] == ["Under 80 words", "Names B"])
+    check("a job with no requirement list is refused", "list its requirements" in t(json.dumps({"job": JOB, "seller": SELLER}))["error"])
+    check("an empty list, or more than twelve, is refused", "list its requirements" in t(json.dumps(T(requirements=[])))["error"] and "list its requirements" in t(json.dumps(T(requirements=["r%d" % i for i in range(13)])))["error"])
+    check("a list that is not a list is refused", "list its requirements" in t(json.dumps(T(requirements="under 80 words")))["error"])
+    check("a blank, non-text or overlong requirement is refused", all("1 to 200" in t(json.dumps(T(requirements=["ok", x])))["error"] for x in ("  ", 5, None, "x" * 201)))
+    check("the same requirement listed twice is refused, whatever its case or spacing", "listed twice" in t(json.dumps(T(requirements=["Names B", " names   b"])))["error"])
 
     print("\nwhat the court will take")
     c = fresh(module)
@@ -241,7 +256,8 @@ def main():
     check("the reason commits to the escrow, the delivery and the verdict", ch.sent[-1][4].hex() == rec["reason"])
     check("the round reads the buyer's job and the seller's delivery", JOB in p and GOOD in p)
     check("lengths are counted in code, and the judges are told to use them", ("%d words, %d characters, 1 lines" % (len(GOOD.split()), len(GOOD))) in p and "do not count for yourself" in p)
-    check("the judges may not add requirements of their own", "and none of your own" in p)
+    check("the judges are given the listed requirements, numbered, and told to mark each exactly once", "1. " + REQS[0] in p and "2. " + REQS[1] in p and "exactly once" in p and "none of your own added" in p)
+    check("the record keeps the requirement list, its digest and the marks", rec["requirements"] == REQS and rec["requirements_hash"] == module.requirements_hash(REQS) and rec["marks"] == [True, True])
     check("the seller carries the burden: unclear means REJECTED", "cannot be shown to meet it" in p)
     check("the record names buyer, seller, amount and try", (rec["buyer"], rec["seller"], rec["amount"], rec["try"], rec["tries"]) == (BUYER, SELLER, str(10 * 10 ** 18), 1, 3))
     check("a delivery is ruled on once", "already has a ruling" in err(c.decide(h(9), h(20))))
@@ -339,17 +355,53 @@ def main():
     nd.answers = [verdict("MAYBE")]
     check("a verdict outside the two changes nothing", not J(c.decide(h(70), h(71)))["ok"] and len(ch.sent) == n)
     unread = module.UNREADABLE
-    mk = lambda *m: module.marks_of([{"requirement": "r%d" % i, "found": "f", "met": x} for i, x in enumerate(m)])["verdict"]
+    R3 = ["r1", "r2", "r3"]
+    mk = lambda *m: module.marks_of([{"n": i + 1, "found": "f", "met": x} for i, x in enumerate(m)], R3[:len(m)] if len(m) <= 3 else ["r"] * len(m))["verdict"]
     check("the verdict is counted from the marks: one requirement not met rejects", mk(True, True) == "APPROVED" and mk(True, False, True) == "REJECTED")
-    check("marks that are not true or false, or no marks at all, are no verdict", mk("yes") == unread and mk(1) == unread and module.marks_of([])["verdict"] == unread and module.marks_of("ok")["verdict"] == unread and module.marks_of([True])["verdict"] == unread)
-    check("a requirement with no name, or a flood of them, is no verdict", module.marks_of([{"requirement": " ", "met": True}])["verdict"] == unread and mk(*[True] * 21) == unread)
-    nd.answers = [json.dumps({"verdict": "APPROVED", "requirements": [{"requirement": "r", "found": "missing", "met": False}], "why": "x"})]
-    check("a verdict the judge writes by hand is ignored", module._judge("j", "d", [])["verdict"] == "REJECTED")
+    check("marks that are not true or false, or no marks at all, are no verdict", mk("yes") == unread and mk(1) == unread and module.marks_of([], R3)["verdict"] == unread and module.marks_of("ok", R3)["verdict"] == unread and module.marks_of([True], ["r1"])["verdict"] == unread)
+    nd.answers = [json.dumps({"verdict": "APPROVED", "marks": [{"n": 1, "found": "missing", "met": False}], "why": "x"})]
+    check("a verdict the judge writes by hand is ignored", module._judge("j", ["r1"], "d", [])["verdict"] == "REJECTED")
     nd.answers = [verdict("APPROVED"), verdict("REJECTED")]
     check("a judge that rules differently fails the round, and nothing is sent", fails(lambda: c.decide(h(70), h(71))) and len(ch.sent) == n)
     check("none of that used up the only try", J(c.desk(h(70)))["texts"] == [])
     nd.answers = [verdict("APPROVED")]
     check("after a failed round the same delivery can still be judged", J(c.decide(h(70), h(71)))["verdict"] == "APPROVED")
+
+    print("\nan omitted requirement can never release payment")
+    R3 = ["Under 80 words", "Mentions double-spending", "Mentions proof-of-work"]
+    mo = lambda items: module.marks_of(json.loads(items)["marks"], R3)["verdict"]
+    check("all three listed requirements marked met is APPROVED", mo(marks(True, True, True)) == "APPROVED")
+    check("the marks may come in any order, as long as each number is there once", mo(marks(True, True, True, ns=[3, 1, 2])) == "APPROVED")
+    check("a judge that leaves out a requirement, marking the other two met, gives no verdict", mo(marks(True, True)) == unread and mo(marks(True, True, ns=[1, 3])) == unread)
+    check("one requirement marked twice and another left out gives no verdict", mo(marks(True, True, True, ns=[1, 1, 2])) == unread)
+    check("a requirement of the judge's own, beyond the list, gives no verdict", mo(marks(True, True, True, True)) == unread and mo(marks(True, True, True, ns=[1, 2, 4])) == unread)
+    check("a mark numbered with a boolean, text or zero gives no verdict", all(module.marks_of([{"n": x, "met": True}, {"n": 2, "met": True}, {"n": 3, "met": True}], R3)["verdict"] == unread for x in (True, "1", 0)))
+    ch.escrow(u(80), T(requirements=R3, tries=1)); ch.deliver(u(81), u(80), GOOD)
+    n = len(ch.sent)
+    nd.answers, nd.prompts = [marks(True, True)], []
+    r = J(c.decide(h(80), h(81)))
+    check("in the court: every judge leaving out requirement 3 changes nothing, sends nothing and stores nothing",
+          not r["ok"] and len(ch.sent) == n and J(c.case(h(81)))["exists"] is False)
+    check("and it does not use up the only try", J(c.desk(h(80)))["texts"] == [])
+    nd.answers = [marks(True, True), marks(True, True, True)]
+    check("a leader that leaves one out cannot carry validators who marked all three met: the round fails, nothing is sent",
+          fails(lambda: c.decide(h(80), h(81))) and len(ch.sent) == n)
+    nd.answers = [marks(True, True, True)]
+    gl.vm.tamper = lambda x: {"verdict": "APPROVED", "marks": [True, True], "why": "w", "misses": []}
+    check("a leader that reports APPROVED on two marks for three requirements is refused by every validator",
+          fails(lambda: c.decide(h(80), h(81))) and len(ch.sent) == n)
+    gl.vm.tamper = lambda x: {"verdict": "APPROVED", "marks": [True, False, True], "why": "w", "misses": []}
+    check("a leader that reports APPROVED over a requirement it marked not met is refused", fails(lambda: c.decide(h(80), h(81))) and len(ch.sent) == n)
+    gl.vm.tamper = None
+    nd.answers, nd.prompts = [marks(True, False, True)], []
+    ch.escrow(u(82), T(requirements=R3, tries=1)); ch.deliver(u(83), u(82), GOOD)
+    r, rec = J(c.decide(h(82), h(83))), J(c.case(h(83)))
+    check("requirement 2 marked not met is REJECTED, names it, and the payment stays locked",
+          r["verdict"] == "REJECTED" and ch.sent[-1][:4] == (ORACLE, u(83), u(82), False) and rec["misses"][0].startswith("2. Mentions double-spending") and rec["marks"] == [True, False, True])
+    nd.answers = [marks(True, True, True)]
+    r, rec = J(c.decide(h(80), h(81))), J(c.case(h(81)))
+    check("with all three marked met by every judge it is APPROVED, and the record binds the list it was judged against",
+          r["verdict"] == "APPROVED" and ch.sent[-1][:4] == (ORACLE, u(81), u(80), True) and rec["requirements"] == R3 and rec["marks"] == [True, True, True] and rec["requirements_hash"] == module.requirements_hash(R3))
 
     print("\nresend and the book")
     nd.prompts = []
@@ -359,7 +411,7 @@ def main():
     check("resend of an accepted delivery records approval", J(c.resend(h(51)))["ok"] and ch.sent[-1][:4] == (ORACLE, u(51), u(50), True))
     check("resend of a delivery with no ruling is refused", not J(c.resend(h(4)))["ok"])
     page = J(c.page(0, 50))
-    check("page lists rulings newest first", page["items"][0]["fulfillment"] == h(71) and page["total"] == len(page["items"]))
+    check("page lists rulings newest first", page["items"][0]["fulfillment"] == h(81) and page["total"] == len(page["items"]))
 
     failed = [label for label, ok in RESULTS if not ok]
     print()

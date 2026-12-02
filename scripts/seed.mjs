@@ -16,7 +16,7 @@ const uid = async (tx) => (await (await tx).wait()).logs.map((l) => { try { retu
 const OUT = path.join(ROOT, 'results', 'seed.json');
 const s = fs.existsSync(OUT) ? JSON.parse(fs.readFileSync(OUT, 'utf8')) : {};
 const save = () => fs.writeFileSync(OUT, JSON.stringify(s, null, 2));
-const job = { job: 'Name the three primary colours of light, in English, as a comma separated list.', seller: seller.address.toLowerCase(), tries: 1, sources: [] };
+const job = { job: 'Name the three primary colours of light, in English, as a comma separated list.', requirements: ['Names red, green and blue', 'In English', 'A comma separated list'], seller: seller.address.toLowerCase(), tries: 1, sources: [] };
 const strings = new Contract(dep.string_obligation.address, abi('StringObligation'), chain);
 Object.assign(s, { buyer: buyer.address, seller: seller.address, copycat: stranger.address });
 if (!s.escrow) {
